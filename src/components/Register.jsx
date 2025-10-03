@@ -5,10 +5,14 @@ import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth, db } from "../firebase/firebase";
 import { doc, setDoc } from "firebase/firestore";
 
+
+//is login and setIsLogin are passed as props from App.jsx to toggle between Login and Register components
 const Register = ({ isLogin, setIsLogin }) => {
     const [userData, setUserData] = useState({ fullName: "", email: "", password: "" });
     const [isLoading, setIsLoading] = useState(false);
-
+    
+    // Function to handle input changes and update state
+    // It uses the name attribute of the input fields to determine which part of the state to update
     const handleChangeUserData = (e) => {
         const { name, value } = e.target;
 
@@ -17,7 +21,9 @@ const Register = ({ isLogin, setIsLogin }) => {
             [name]: value,
         }));
     };
+    
 
+    // We have got the user data from the state and now we will use firebase method reateUserWithEmailAndPassword to create a new user
     const handleAuth = async () => {
         setIsLoading(true);
 
@@ -25,8 +31,11 @@ const Register = ({ isLogin, setIsLogin }) => {
             const userCredential = await createUserWithEmailAndPassword(auth, userData?.email, userData?.password);
             const user = userCredential.user;
 
-            const userDocRef = doc(db, "users", user.uid);
+            // After successful registration, create a user document in Firestore
 
+            //Creates a reference to a document inside the users collection.
+            const userDocRef = doc(db, "users", user.uid);
+            // Set the document with user details
             await setDoc(userDocRef, {
                 uid: user.uid,
                 email: user.email,
@@ -40,6 +49,8 @@ const Register = ({ isLogin, setIsLogin }) => {
             setIsLoading(false);
         }
     };
+
+
     return (
         <section className="flex flex-col justify-center items-center h-[100vh] background-image">
             <div className="bg-white shadow-lg p-5 rounded-xl h-[27rem] w-[20rem] flex flex-col justify-center items-center">
@@ -58,7 +69,7 @@ const Register = ({ isLogin, setIsLogin }) => {
                             <>Processing...</>
                         ) : (
                             <>
-                                Register <FaUserPlus />
+                                Register <FaUserPlus /> 
                             </>
                         )}
                     </button>

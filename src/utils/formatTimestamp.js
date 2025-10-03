@@ -1,3 +1,4 @@
+// Function to format a timestamp into a readable date and time string
 export const formatTimestamp = (timestamp, showTime = false) => {
     const defaultTimestamp = { seconds: 0, nanoseconds: 0 };
     const { seconds, nanoseconds } = timestamp || defaultTimestamp;

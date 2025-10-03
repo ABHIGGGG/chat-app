@@ -3,6 +3,7 @@ import { FaSignInAlt, FaUserPlus } from "react-icons/fa";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../firebase/firebase";
 const Login = ({ isLogin, setIsLogin }) => {
+    
     const [userData, setUserData] = useState({ email: "", password: "" });
     const [isLoading, setIsLoading] = useState(false);
 

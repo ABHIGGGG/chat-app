@@ -6,7 +6,11 @@ import { formatTimestamp } from "../utils/formatTimestamp";
 import chatData from "../data/chats";
 import { auth, db, listenForChats } from "../firebase/firebase";
 import { doc, onSnapshot } from "firebase/firestore";
-const Chatlist = ({ setSelectedUser }) => {
+
+
+
+
+const Chatlist = ({selectedUser,setSelectedUser }) => {
     const [chats, setChats] = useState([]);
     const [user, setUser] = useState(null);
 
@@ -21,6 +25,8 @@ const Chatlist = ({ setSelectedUser }) => {
     console.log(user?.fullName);
 
     useEffect(() => {
+        // Subscribe to chat updates,listen for chats is imported from firebase.js
+        //it takes setChats as argument and updates the chats state in real-time
         const unsubscribe = listenForChats(setChats);
 
         return () => {
@@ -28,6 +34,9 @@ const Chatlist = ({ setSelectedUser }) => {
         };
     }, []);
 
+    //use memo is used to memoize the value so that it does not re-render again and again
+    //useMemo ensures the sorting happens only when chats changes, not on every render.
+    //sorting so that latest messages appear first (b - a). a and b are two chat objects being compared.
     const sortedChats = useMemo(() => {
         return [...chats].sort((a, b) => {
             const aTimestamp = a?.lastMessageTimestamp?.seconds + a?.lastMessageTimestamp?.nanoseconds / 1e9;
@@ -37,12 +46,14 @@ const Chatlist = ({ setSelectedUser }) => {
         });
     }, [chats]);
 
+
     const startChat = (user) => {
         setSelectedUser(user);
     };
 
     return (
         <section className="relative hidden lg:flex flex-col item-start justify-start bg-white h-[100vh] w-[100%] md:w-[600px]  ">
+           
             <header className="flex items-center justify-between w-[100%] lg:border-b border-b-1 border-[#898989b9] p-4 sticky md:static top-0 z-[100] border-r border-[#9090902c]">
                 <main className="flex items-center gap-3">
                     <img src={user?.image || defaultAvatar} className="w-[44px] h-[44px] object-cover rounded-full" alt="" />

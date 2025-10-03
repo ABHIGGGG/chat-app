@@ -6,7 +6,7 @@ import { messageData } from "../data/messageData";
 import { auth, listenForMessages, sendMessage } from "../firebase/firebase";
 import logo from "../../public/assets/logo.png";
 
-const Chatbox = ({ selectedUser }) => {
+const Chatbox = ({ selectedUser,setSelectedUser }) => {
     const [messages, setMessages] = useState([]);
     const [messageText, sendMessageText] = useState("");
     const scrollRef = useRef(null);
@@ -14,6 +14,7 @@ const Chatbox = ({ selectedUser }) => {
     const chatId = auth?.currentUser?.uid < selectedUser?.uid ? `${auth?.currentUser?.uid}-${selectedUser?.uid}` : `${selectedUser?.uid}-${auth?.currentUser?.uid}`;
     const user1 = auth?.currentUser;
     const user2 = selectedUser;
+    //mail id of the sender
     const senderEmail = auth?.currentUser?.email;
 
     console.log(typeof chatId);
@@ -23,13 +24,15 @@ const Chatbox = ({ selectedUser }) => {
     useEffect(() => {
         listenForMessages(chatId, setMessages);
     }, [chatId]);
-
+    
+    //auto scroll to the bottom of the chat when a new message is added
     useEffect(() => {
         if (scrollRef.current) {
             scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
         }
     }, [messages]);
-
+   
+    //sorting messages so that latest messages appear at the bottom
     const sortedMessages = useMemo(() => {
         return [...messages].sort((a, b) => {
             const aTimestamp = a?.timestamp?.seconds + a?.timestamp?.nanoseconds / 1e9;
@@ -38,8 +41,13 @@ const Chatbox = ({ selectedUser }) => {
             return aTimestamp - bTimestamp;
         });
     }, [messages]);
-
+   
+    //function to handle sending message
+    //create a new message object and add it to the messages array
+    //then clear the input field
+    //also call the sendMessage function to send the message to firebase
     const handleSendMessage = (e) => {
+        //prevent the page from reloading on form submit
         e.preventDefault();
         const newMessage = {
             sender: senderEmail,
@@ -58,6 +66,7 @@ const Chatbox = ({ selectedUser }) => {
         <>
             {selectedUser ? (
                 <section className="flex flex-col items-start justify-start h-screen w-[100%] background-image">
+                    
                     <header className="w-[100%] h-[82px] m:h-fit p-4 bg-white">
                         <main className="flex items-center gap-3">
                             <span>
@@ -74,6 +83,10 @@ const Chatbox = ({ selectedUser }) => {
                         <section className="px-3 pt-5 b-20 lg:pb-10">
                             <div ref={scrollRef} className="overflow-auto h-[80vh]">
                                 {sortedMessages?.map((msg, index) => (
+                                    //check if the message is from the current user
+                                    //senderEmail is the email of the current user
+                                    //if msg.sender is equal to senderEmail then the message is from the current user
+                                    //else the message is from the other user
                                     <>
                                         {msg?.sender === senderEmail ? (
                                             <div className="flex flex-col items-end w-full">
@@ -86,7 +99,9 @@ const Chatbox = ({ selectedUser }) => {
                                                     </div>
                                                 </span>
                                             </div>
-                                        ) : (
+                                        ) :
+                                        //if the message is from the other user
+                                         (
                                             <div className="flex flex-col items-start w-full">
                                                 <span className="flex gap-3 w-[40%] h-auto ms-10">
                                                     <img src={defaultAvatar} className="h-11 w-11 object-cover rounded-full" alt="" />
